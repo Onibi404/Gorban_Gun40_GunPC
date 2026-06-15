@@ -1,33 +1,133 @@
 ﻿// See https://aka.ms/new-console-template for more information
-public partial class Program
+public class Unit
 {
-    public static void Main(string[] args)
+    private float health;
+    public string Name { get; }
+    public float Health => health;
+
+    public int Damage { get; }
+    
+    public float Armor { get; }
+
+    public Unit(string Name)
     {
-        int[] fibonachiNumbers = {0,1,1,2,3,5,8,13}; // 1 задание
+        this.Name = Name;
+        this.health = 100;
+        this.Damage = 5;
+        this.Armor = 0.6f;
+    }
 
-        string[] months = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
-        //2 задание
-        int[,] matrix = new int[3,3] //3 задание
-        {
-            {2,3,4},
-            {4,9,16},
-            {8,27,64}
-        };
-
-        double[][] jagged = new double[][] //4 задание
-        {
-            new double[] {1,2,3,4,5},
-            new double[] {Math.E,Math.PI},
-            new double[] {Math.Log10(1),Math.Log10(10),Math.Log10(100),Math.Log10(1000)}
-        };
-
-
-        int[] numbers1 = new int[] {1,2,3,4,5}; // 5 задание
-        int[] numbers2 = new int[] {7,8,9,10,11,12,13};
-
-        Array.Copy(numbers1,numbers2,3);
-
-        Array.Resize(ref numbers2,10); //6 задание
+    public float GetRealHealth()
+    {
+        return Health * (1f + Armor);
+    }
+    
+    public bool SetDamage(float value)
+    {
+        health = Health - value * Armor;
+        return Health <= 0;
     }
 }
 
+struct Interval
+{
+    
+    public Random random;
+    public int MinDamage { get; private set; }
+    public int MaxDamage { get; private set; }
+    
+    public int Get => random.Next(MinDamage, MaxDamage);
+    
+    public Interval(int minDamage, int maxDamage)
+    {
+        SetDamageParams(minDamage, maxDamage);
+        random = new Random();
+    }
+
+    public void SetDamageParams(int minDamage, int maxDamage)
+    {
+        if (minDamage > maxDamage)
+        {
+            int temp = minDamage;
+            minDamage = maxDamage;
+            maxDamage = temp;
+            Console.WriteLine("неккоректные данные");
+        }
+
+        if (minDamage < 0)
+        {
+            minDamage = 0;
+            Console.WriteLine("неккоректные данные");
+            
+        }
+        
+        if (maxDamage < 0)
+        {
+            maxDamage = 0;
+            Console.WriteLine("неккоректные данные");
+        }
+        
+        if (minDamage == maxDamage)
+        {
+            maxDamage += 10;
+            Console.WriteLine("неккоректные данные");
+        }
+
+        MinDamage = minDamage;
+        MaxDamage = maxDamage;
+    }
+
+    public int GetDamage()
+    {
+        return (MinDamage + MaxDamage) / 2;
+    }
+}
+
+
+class Weapon
+{
+    public string Name { get; }
+    
+    public Interval Interval { get; }
+
+    public Weapon(string Name, int minDamage, int maxDamage)
+    {
+        this.Name = Name;
+        this.Interval = new Interval(minDamage, maxDamage);
+    }
+}
+
+struct Room
+{
+    public Unit Unit;
+    public Weapon Weapon;
+
+    public Room(Unit unit, Weapon weapon)
+    {
+        Unit = unit;
+        Weapon = weapon;
+    }
+}
+
+class Dungeon
+{
+    public Room[]  Rooms;
+
+    public Dungeon()
+    {
+        Rooms = new Room[3];
+        Rooms[0] = new Room(new Unit("Loh"), new Weapon("Weapon's loh",10,67));
+        Rooms[1] = new Room(new Unit("plov"), new Weapon("Weapon's plov",9,19));
+        Rooms[2] = new Room(new Unit("yuri"), new Weapon("Weapon's yuri",10,67));
+    }
+
+    public void ShowRooms()
+    {
+        for (int i = 0; i < Rooms.Length; i++)
+        {
+            var room = Rooms[i];
+            Console.WriteLine("Unit of room" + room.Unit);
+            Console.WriteLine("Weapon of room" + room.Weapon);
+        }
+    }
+}
