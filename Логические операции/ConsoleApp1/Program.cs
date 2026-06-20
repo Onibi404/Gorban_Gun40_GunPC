@@ -5,7 +5,7 @@ public class Unit
     public string Name { get; }
     public float Health => health;
 
-    public int Damage { get; }
+    public Interval Damage { get; }
     
     public float Armor { get; }
 
@@ -13,7 +13,7 @@ public class Unit
     {
         this.Name = Name;
         this.health = 100;
-        this.Damage = 5;
+        this.Damage = new Interval(10,25);
         this.Armor = 0.6f;
     }
 
@@ -29,7 +29,7 @@ public class Unit
     }
 }
 
-struct Interval
+public struct Interval
 {
     
     public Random random;
