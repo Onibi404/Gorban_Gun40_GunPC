@@ -1,133 +1,211 @@
 ﻿// See https://aka.ms/new-console-template for more information
-public class Unit
+
+public class Program
 {
-    private float health;
-    public string Name { get; }
-    public float Health => health;
-
-    public Interval Damage { get; }
-    
-    public float Armor { get; }
-
-    public Unit(string Name)
+    static void Main(string[] args)
     {
-        this.Name = Name;
-        this.health = 100;
-        this.Damage = new Interval(10,25);
-        this.Armor = 0.6f;
-    }
+        string input = Console.ReadLine();
 
-    public float GetRealHealth()
-    {
-        return Health * (1f + Armor);
-    }
-    
-    public bool SetDamage(float value)
-    {
-        health = Health - value * Armor;
-        return Health <= 0;
+        if (input == "exit")
+        {
+            return;
+        }
+
+        if (input == "1")
+        {
+            ListTasks task = new ListTasks();
+            task.TaskLoop();
+        }
+        else if (input == "2")
+        {
+            DictionaryTask task = new DictionaryTask();
+            task.TaskLoop();
+        }
+        else if (input == "3")
+        {
+            DoubleList task = new DoubleList();
+            task.TaskLoop();
+        }
     }
 }
 
-public struct Interval
+public class ListTasks
 {
-    
-    public Random random;
-    public int MinDamage { get; private set; }
-    public int MaxDamage { get; private set; }
-    
-    public int Get => random.Next(MinDamage, MaxDamage);
-    
-    public Interval(int minDamage, int maxDamage)
+    public void TaskLoop()
     {
-        SetDamageParams(minDamage, maxDamage);
-        random = new Random();
-    }
+        List<string> num = new List<string>();
+        
+        num.Add("1");
+        num.Add("22");
+        num.Add("89");
+        num.Add("11");
+        num.Add("9");
+        
+        Console.WriteLine("Введите что угодно");
+        
+        string input = Console.ReadLine();
+        
+        num.Add(input);
 
-    public void SetDamageParams(int minDamage, int maxDamage)
-    {
-        if (minDamage > maxDamage)
+        for (int i = 0; i < num.Count; i++)
         {
-            int temp = minDamage;
-            minDamage = maxDamage;
-            maxDamage = temp;
-            Console.WriteLine("неккоректные данные");
+            Console.WriteLine(num[i]);
         }
+        
+        Console.WriteLine("Введите что угодно");
+        
+        input = Console.ReadLine();
+        
+        num.Insert(num.Count/2, input); // конец 1 
+        
+    }
+    
+}
 
-        if (minDamage < 0)
+public class DictionaryTask()
+{
+    public void TaskLoop()
+    {
+        Dictionary<string,int> magazine = new Dictionary<string,int>();
+        
+        Console.WriteLine("Введите exit для выхода или продолжайте работу");
+        
+        while (Console.ReadLine() != "exit")
         {
-            minDamage = 0;
-            Console.WriteLine("неккоректные данные");
+            Console.WriteLine("Введите имя ученика");
             
+            string name = Console.ReadLine();
+            
+            Console.WriteLine("Выведите оценку ученика");
+            
+            string markInput = Console.ReadLine();
+
+            if (int.TryParse(markInput, out int num))
+            {
+                if (num > 2 && num <= 5)
+                {
+                    magazine[name] = num;
+                }
+                else
+                {
+                    Console.WriteLine("некорректная оценка");
+                }
+            }
+            else
+            {
+                Console.WriteLine("некорректный ввод");
+            }
+            
+            Console.WriteLine("введите имя студента для проверки оценки");
+            string input = Console.ReadLine();
+            if (magazine.ContainsKey(input))
+            {
+                Console.WriteLine($"оценка студента: {magazine[input]}");
+            }
+            else
+            {
+                Console.WriteLine("такого студента не существует");
+            }
+            Console.WriteLine("Введите exit для выхода или продолжайте работу");// конец 2 
         }
         
-        if (maxDamage < 0)
+    }
+}
+
+public class DoubleList
+    {
+        private class Node
         {
-            maxDamage = 0;
-            Console.WriteLine("неккоректные данные");
+            public string Value;
+            public Node Next;
+            public Node Previous;
+
+            public Node(string value)
+            {
+                this.Value = value;
+            }
         }
         
-        if (minDamage == maxDamage)
+        private Node head;
+        private Node tail;
+        
+        public void TaskLoop()
         {
-            maxDamage += 10;
-            Console.WriteLine("неккоректные данные");
+            Console.WriteLine("Введите exit для выхода или продолжайте работу");
+
+            while (Console.ReadLine() != "exit")
+            {
+                Console.WriteLine("Введите количество элементов от 3 до 6");
+                
+                string input = Console.ReadLine();
+
+                if (!int.TryParse(input, out int count))
+                {
+                    Console.WriteLine("неккоректный ввод");
+                }
+
+                if (count < 3 || count > 6)
+                {
+                    continue;
+                }
+
+                head = null;
+                tail = null;
+                
+                for (int i = 0; i < count; i++)
+                {
+                    Console.WriteLine($"введите элемент {i + 1}");
+
+                    string value = Console.ReadLine();
+
+                    Add(value);
+                }
+
+                Console.WriteLine("\nпрямой порядок:");
+                PrintForward();
+
+                Console.WriteLine("\nобратный порядок:");
+                PrintBackward();
+
+                Console.WriteLine("\nВведите exit для выхода или продолжайте работу");
+            }
+        }
+        private void Add(string value)
+        {
+            Node newNode = new Node(value);
+
+            if (head == null)
+            {
+                head = newNode;
+                tail = newNode;
+            }
+            else
+            {
+                tail.Next = newNode;
+                newNode.Previous = tail;
+                tail = newNode;
+            }
         }
 
-        MinDamage = minDamage;
-        MaxDamage = maxDamage;
-    }
-
-    public int GetDamage()
-    {
-        return (MinDamage + MaxDamage) / 2;
-    }
-}
-
-
-class Weapon
-{
-    public string Name { get; }
-    
-    public Interval Interval { get; }
-
-    public Weapon(string Name, int minDamage, int maxDamage)
-    {
-        this.Name = Name;
-        this.Interval = new Interval(minDamage, maxDamage);
-    }
-}
-
-struct Room
-{
-    public Unit Unit;
-    public Weapon Weapon;
-
-    public Room(Unit unit, Weapon weapon)
-    {
-        Unit = unit;
-        Weapon = weapon;
-    }
-}
-
-class Dungeon
-{
-    public Room[]  Rooms;
-
-    public Dungeon()
-    {
-        Rooms = new Room[3];
-        Rooms[0] = new Room(new Unit("Loh"), new Weapon("Weapon's loh",10,67));
-        Rooms[1] = new Room(new Unit("plov"), new Weapon("Weapon's plov",9,19));
-        Rooms[2] = new Room(new Unit("yuri"), new Weapon("Weapon's yuri",10,67));
-    }
-
-    public void ShowRooms()
-    {
-        for (int i = 0; i < Rooms.Length; i++)
+        private void PrintForward()
         {
-            var room = Rooms[i];
-            Console.WriteLine("Unit of room" + room.Unit);
-            Console.WriteLine("Weapon of room" + room.Weapon);
+            Node current = head;
+
+            while (current != null)
+            {
+                Console.WriteLine(current.Value);
+                current = current.Next;
+            }
+        }
+
+        private void PrintBackward()
+        {
+            Node current = tail;
+
+            while (current != null)
+            {
+                Console.WriteLine(current.Value);
+                current = current.Previous;
+            }
         }
     }
-}
